@@ -30,6 +30,9 @@ try
     Assert(File.Exists(Path.Combine(p, "orbit.png")) && File.ReadAllText(start).Contains("Browse in this profile"),
         "Local start page includes artwork and profile-specific guidance");
     Assert(p != store.Profile(b.Id) && File.Exists(start), "Isolated folders");
+    Assert(File.ReadAllLines(Path.Combine(p, "user.js")).Contains(
+        """user_pref("browser.startup.windowsLaunchOnLogin.defaultEnabled", false);"""),
+        "New profiles opt out of automatic launch at Windows sign-in");
     var updated = a with { Name = "My <test> / ../" };
     store.Save(updated);
     Assert(store.Prepare(updated) == start && File.ReadAllText(start).Contains("&lt;test&gt;"), "Rename preserves profile and escapes HTML");

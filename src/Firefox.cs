@@ -75,6 +75,7 @@ public sealed class Firefox(string runtime)
         // Firefox's generic Preferences policy excludes some privacy settings.
         // Use the dedicated installation's AutoConfig for those preferences.
         var script = Resource("VpnGuard.cfg") + "\n" + Resource("ContainerTabs.cfg") + "\n" + $$"""
+            lockPref("browser.startup.windowsLaunchOnLogin.defaultEnabled", false);
             lockPref("privacy.resistFingerprinting", {{(ResistFingerprinting ? "true" : "false")}});
             lockPref("privacy.fingerprintingProtection", true);
             lockPref("privacy.trackingprotection.enabled", true);

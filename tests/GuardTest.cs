@@ -126,6 +126,7 @@ internal static class GuardTest
               const browser = ch.loadInfo.browsingContext?.top?.embedderElement;
               const prefs = Services.prefs;
               const expected = {
+                "browser.startup.windowsLaunchOnLogin.defaultEnabled":false,
                 "privacy.resistFingerprinting":true, "privacy.fingerprintingProtection":true,
                 "privacy.trackingprotection.enabled":true, "privacy.trackingprotection.fingerprinting.enabled":true,
                 "privacy.globalprivacycontrol.enabled":true, "privacy.query_stripping.enabled":true,

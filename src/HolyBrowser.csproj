@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>HolyBrowser</AssemblyName>
+    <ApplicationIcon>../assets/holy.ico</ApplicationIcon>
+    <Product>Holy Browser</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
+    <Resource Include="../assets/holy.ico" Link="holy.ico" />
+    <EmbeddedResource Include="../assets/orbit.png" LogicalName="HolyBrowser.orbit.png" />
+    <EmbeddedResource Include="Start.html" />
+    <EmbeddedResource Include="ContainerTabs.cfg" />
+    <EmbeddedResource Include="VpnGuard.cfg" />
+  </ItemGroup>
+</Project>

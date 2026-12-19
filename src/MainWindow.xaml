@@ -1,0 +1,271 @@
+﻿<Window x:Class="HolyBrowser.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:HolyBrowser"
+ Style="{StaticResource Dark}" Title="Holy Browser" WindowStartupLocation="CenterScreen"
+ Width="1140" Height="710" MinWidth="740" MinHeight="510" WindowStyle="None">
+ <WindowChrome.WindowChrome>
+   <WindowChrome CaptionHeight="58" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+   <BooleanToVisibilityConverter x:Key="Visible"/>
+   <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource Bare}">
+     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+     <Setter Property="Padding" Value="13,0"/>
+     <Setter Property="Height" Value="42"/>
+     <Setter Property="Margin" Value="0,2"/>
+     <Setter Property="FontWeight" Value="Medium"/>
+     <Setter Property="Foreground" Value="#C0C1D2"/>
+     <Style.Triggers>
+       <Trigger Property="Tag" Value="selected">
+         <Setter Property="Background" Value="#30264C"/>
+         <Setter Property="Foreground" Value="#CAB6FF"/>
+         <Setter Property="FontWeight" Value="SemiBold"/>
+       </Trigger>
+     </Style.Triggers>
+   </Style>
+   <Style x:Key="WindowControl" TargetType="Button" BasedOn="{StaticResource Bare}">
+     <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+     <Setter Property="FontSize" Value="11"/>
+     <Setter Property="Width" Value="43"/>
+     <Setter Property="Height" Value="34"/>
+   </Style>
+   <Style TargetType="ScrollBar">
+     <Setter Property="Width" Value="9"/>
+     <Setter Property="Template">
+       <Setter.Value>
+         <ControlTemplate TargetType="ScrollBar">
+           <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+             <Track.Thumb>
+               <Thumb><Thumb.Template><ControlTemplate><Border CornerRadius="3" Background="#525368" Margin="2,3"/></ControlTemplate></Thumb.Template></Thumb>
+             </Track.Thumb>
+           </Track>
+         </ControlTemplate>
+       </Setter.Value>
+     </Setter>
+   </Style>
+ </Window.Resources>
+ <Grid x:Name="Frame">
+   <Grid.ColumnDefinitions><ColumnDefinition x:Name="Rail" Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Background="#171820" BorderBrush="#282934" BorderThickness="0,0,1,0" Padding="14,0">
+     <DockPanel>
+       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,22,0,38">
+         <Image Source="/HolyBrowser;component/holy.ico" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+         <TextBlock x:Name="Brand" Text="Holy Browser" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,0"/>
+       </StackPanel>
+       <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,14">
+         <Button x:Name="Mode" Style="{StaticResource Nav}" Click="Toggle" ToolTip="Previous profiles">
+           <StackPanel Orientation="Horizontal">
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D4;" FontSize="17"/>
+             <TextBlock x:Name="ModeLabel" Text="Previous profiles" Margin="12,0,0,0"/>
+           </StackPanel>
+         </Button>
+         <Button x:Name="Keys" Style="{StaticResource Nav}" Click="Shortcuts" ToolTip="Shortcuts">
+           <StackPanel Orientation="Horizontal">
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE765;" FontSize="17"/>
+             <TextBlock x:Name="KeysLabel" Text="Shortcuts" Margin="12,0,0,0"/>
+           </StackPanel>
+         </Button>
+         <Border Height="1" Background="{StaticResource Line}" Margin="10,12"/>
+         <StackPanel Orientation="Horizontal" Margin="14,8,0,9" ToolTipService.ToolTip="{Binding Text,ElementName=Runtime}">
+           <TextBlock Style="{StaticResource Glyph}" Text="&#xE774;" Foreground="#888BA1" FontSize="17"/>
+           <TextBlock x:Name="Runtime" Margin="12,0,0,0" Foreground="#999CB3" FontSize="13"/>
+         </StackPanel>
+       </StackPanel>
+       <StackPanel>
+         <TextBlock x:Name="NavTitle" Text="LIBRARY" Style="{StaticResource Caption}" Foreground="#9295AB" FontSize="11" Margin="14,0,0,11"/>
+         <Button x:Name="All" Click="SelectView" Style="{StaticResource Nav}" ToolTip="All containers" AutomationProperties.Name="All containers">
+           <DockPanel>
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE80A;" FontSize="17"/>
+             <TextBlock x:Name="AllCount" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+             <TextBlock x:Name="AllLabel" Text="All containers" Margin="12,0,0,0"/>
+           </DockPanel>
+         </Button>
+         <Button x:Name="OpenNow" Click="SelectView" Style="{StaticResource Nav}" ToolTip="Open now" AutomationProperties.Name="Open now">
+           <DockPanel>
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;" FontSize="17"/>
+             <TextBlock x:Name="OpenNowCount" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+             <TextBlock x:Name="OpenNowLabel" Text="Open now" Margin="12,0,0,0"/>
+           </DockPanel>
+         </Button>
+         <Button x:Name="Pinned" Click="SelectView" Style="{StaticResource Nav}" ToolTip="Pinned" AutomationProperties.Name="Pinned">
+           <DockPanel>
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE718;" FontSize="17"/>
+             <TextBlock x:Name="PinnedCount" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+             <TextBlock x:Name="PinnedLabel" Text="Pinned" Margin="12,0,0,0"/>
+           </DockPanel>
+         </Button>
+         <Button x:Name="Temps" Click="SelectView" Style="{StaticResource Nav}" ToolTip="Temporary" AutomationProperties.Name="Temporary">
+           <DockPanel>
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE916;" FontSize="17"/>
+             <TextBlock x:Name="TempsCount" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+             <TextBlock x:Name="TempsLabel" Text="Temporary" Margin="12,0,0,0"/>
+           </DockPanel>
+         </Button>
+       </StackPanel>
+     </DockPanel>
+   </Border>
+   <Grid Grid.Column="1">
+     <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition/></Grid.RowDefinitions>
+     <Grid Margin="0,0,9,0">
+       <StackPanel x:Name="SearchBox" Margin="30,0,0,0" Height="38" HorizontalAlignment="Left" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+       <Grid Width="352">
+         <TextBox x:Name="Search" Padding="39,0,64,0" VerticalContentAlignment="Center" Background="#191A23"
+                  TextChanged="SearchChanged" AutomationProperties.Name="Search containers"/>
+         <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Margin="14,0" Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
+         <TextBlock x:Name="Placeholder" Text="Search containers" VerticalAlignment="Center" Margin="40,0" Foreground="#9699B0" IsHitTestVisible="False"/>
+         <Border x:Name="Hint" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False"
+                 CornerRadius="5" Padding="6,2" BorderBrush="#3A3C49" BorderThickness="1">
+           <TextBlock Text="Ctrl K" FontSize="11" Foreground="{StaticResource Muted}"/>
+         </Border>
+         <Button x:Name="Clear" Style="{StaticResource Bare}" HorizontalAlignment="Right" Margin="4" Visibility="Collapsed" Click="ClearSearch" ToolTip="Clear search">
+           <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" FontSize="12"/>
+         </Button>
+       </Grid>
+       <Button x:Name="PrivacyButton" Click="Privacy" Margin="12,0,0,0" Background="#191A23" BorderBrush="{StaticResource Line}" Padding="13,0">
+         <StackPanel Orientation="Horizontal">
+           <Path Stroke="{StaticResource Violet}" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"
+                 Data="M9,1 L16,4 V9 C16,13 13,16 9,18 C5,16 2,13 2,9 V4 Z M5.7,9 L8,11.3 L12.3,6.8"/>
+           <TextBlock Text="Privacy" VerticalAlignment="Center" Margin="8,0,0,0"/>
+         </StackPanel>
+       </Button>
+       </StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+         <Button Style="{StaticResource WindowControl}" Content="&#xE921;" Click="Minimize" ToolTip="Minimize"/>
+         <Button x:Name="MaxButton" Style="{StaticResource WindowControl}" Content="&#xE922;" Click="Maximize" ToolTip="Maximize or restore"/>
+         <Button Style="{StaticResource WindowControl}" Content="&#xE8BB;" Click="Exit" ToolTip="Close"/>
+       </StackPanel>
+     </Grid>
+     <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+       <StackPanel x:Name="Page" Margin="30,2,30,30" MaxWidth="1250">
+         <Grid x:Name="Hero" Height="186">
+           <Border CornerRadius="16">
+             <Border.Background>
+               <ImageBrush ImageSource="{x:Static local:Artwork.Orbit}" Stretch="UniformToFill" AlignmentY="Center" AlignmentX="Right"/>
+             </Border.Background>
+           </Border>
+           <Border CornerRadius="16" BorderThickness="1" BorderBrush="#3CFFFFFF">
+             <Border.Background>
+               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                 <GradientStop Color="#EF16122E" Offset="0"/>
+                 <GradientStop Color="#C815112C" Offset="0.31"/>
+                 <GradientStop Color="#0016122E" Offset="0.7"/>
+               </LinearGradientBrush>
+             </Border.Background>
+           </Border>
+           <StackPanel VerticalAlignment="Center" Margin="26,0,0,0" HorizontalAlignment="Left">
+             <StackPanel Orientation="Horizontal">
+               <Path Stroke="#CBBBFF" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                     Data="M9,1 L16,4 V9 C16,13 13,16 9,18 C5,16 2,13 2,9 V4 Z M5.7,9 L8,11.3 L12.3,6.8"/>
+               <TextBlock x:Name="GuardStatus" Foreground="#D1C4FF" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,0"/>
+             </StackPanel>
+             <TextBlock x:Name="VpnTitle" Text="Proton VPN" FontSize="30" FontWeight="Bold" Margin="0,6,0,2"/>
+             <TextBlock x:Name="Scope" TextWrapping="Wrap" FontSize="14" Foreground="#D6D2E6"/>
+             <Button x:Name="VpnSetup" HorizontalAlignment="Left" Background="#27FFFFFF" BorderBrush="#50FFFFFF" Padding="14,7" Margin="0,17,0,0" Click="Help">
+               <StackPanel Orientation="Horizontal">
+                 <TextBlock Text="VPN setup" FontSize="13"/>
+                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE72A;" Margin="9,0,0,0" FontSize="13"/>
+               </StackPanel>
+             </Button>
+           </StackPanel>
+         </Grid>
+         <Border x:Name="Alert" Visibility="Collapsed" Background="#33252C" CornerRadius="9" Margin="0,16,0,0" Padding="13,9">
+           <DockPanel>
+             <Button DockPanel.Dock="Right" Click="Dismiss" Style="{StaticResource Bare}" ToolTip="Dismiss">
+               <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;"/>
+             </Button>
+             <TextBlock x:Name="Notice" VerticalAlignment="Center" Foreground="#FFBCC6" TextWrapping="Wrap"/>
+           </DockPanel>
+         </Border>
+         <DockPanel x:Name="Toolbar" Margin="0,28,0,17">
+           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+             <Button x:Name="TempButton" Click="Temporary" Margin="0,0,10,0" Background="#191A22" ToolTip="Open a temporary container (Ctrl+T)">
+               <StackPanel Orientation="Horizontal">
+                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE916;" FontSize="16" Margin="0,0,8,0"/>
+                 <TextBlock Text="Temporary"/>
+               </StackPanel>
+             </Button>
+             <Button x:Name="CreateButton" Style="{StaticResource Primary}" Click="Create" ToolTip="New container (Ctrl+N)">
+               <StackPanel Orientation="Horizontal">
+                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="15" Margin="0,0,8,0"/>
+                 <TextBlock x:Name="CreateLabel" Text="New container"/>
+               </StackPanel>
+             </Button>
+           </StackPanel>
+           <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="24" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+         <Border Background="{StaticResource Panel}" BorderThickness="1" BorderBrush="{StaticResource Line}" CornerRadius="13">
+           <StackPanel>
+             <Grid x:Name="Headers" Height="43" Margin="20,0,15,0">
+               <Grid.ColumnDefinitions>
+                 <ColumnDefinition/><ColumnDefinition Width="145"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="145"/>
+               </Grid.ColumnDefinitions>
+               <Button x:Name="SortName" Style="{StaticResource Bare}" HorizontalAlignment="Left" Click="Sort" Padding="3,6" ToolTip="Sort by name">
+                 <StackPanel Orientation="Horizontal">
+                   <TextBlock Text="Name" FontSize="13"/>
+                   <TextBlock x:Name="NameSort" Style="{StaticResource Glyph}" Margin="7,0,0,0" FontSize="11"/>
+                 </StackPanel>
+               </Button>
+               <TextBlock Text="Status" Grid.Column="1" Style="{StaticResource Caption}" FontSize="13"/>
+               <Button x:Name="SortTime" Grid.Column="2" Width="155" Style="{StaticResource Bare}" Click="Sort" Padding="0,6"
+                       HorizontalContentAlignment="Left" ToolTip="Sort by last used">
+                 <StackPanel Orientation="Horizontal">
+                   <TextBlock Text="Last used" FontSize="13"/>
+                   <TextBlock x:Name="TimeSort" Style="{StaticResource Glyph}" Margin="7,0,0,0" FontSize="11"/>
+                 </StackPanel>
+               </Button>
+             </Grid>
+             <ItemsControl x:Name="Cards">
+               <ItemsControl.ItemTemplate>
+                 <DataTemplate>
+                   <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                     <Grid Height="{Binding RowHeight,RelativeSource={RelativeSource AncestorType=Window}}" Margin="6,4">
+                       <Button Style="{StaticResource Bare}" HorizontalContentAlignment="Stretch" Padding="13,0,8,0" Click="Launch"
+                               ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" IsEnabled="{Binding Available}">
+                         <Grid>
+                           <Grid.ColumnDefinitions>
+                             <ColumnDefinition/><ColumnDefinition Width="145"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="145"/>
+                           </Grid.ColumnDefinitions>
+                           <DockPanel LastChildFill="False" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0">
+                             <Border Width="42" Height="42" CornerRadius="12" Background="{Binding Tint}" Margin="0,0,14,0">
+                               <TextBlock Style="{StaticResource Glyph}" Text="{Binding Symbol}" FontSize="21" HorizontalAlignment="Center" Foreground="{Binding Accent}"/>
+                             </Border>
+                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE718;" DockPanel.Dock="Right" Foreground="{StaticResource Violet}" Margin="10,0,8,0"
+                                        Visibility="{Binding Item.Pinned,Converter={StaticResource Visible}}"/>
+                             <TextBlock Text="{Binding Item.Name}" Foreground="#F4F4FB" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                           </DockPanel>
+                           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                             <Ellipse Height="7" Width="7" Fill="{Binding Indicator}" Margin="0,0,9,0"/>
+                             <TextBlock Text="{Binding Status}" FontSize="14" FontWeight="Normal" Foreground="{Binding Ink}"/>
+                           </StackPanel>
+                           <TextBlock Grid.Column="2" Text="{Binding When}" Width="155" FontWeight="Normal" VerticalAlignment="Center"
+                                      Visibility="{Binding Visibility,ElementName=SortTime,FallbackValue=Visible}"/>
+                           <Border Grid.Column="3" CornerRadius="7" BorderThickness="1" BorderBrush="#393A48" Background="#242531"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" Width="96" Height="34">
+                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                               <TextBlock Text="{Binding Action}" Foreground="#F0EFFA" FontSize="13"/>
+                               <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;" Foreground="#C2BED7" Margin="9,0,0,0" FontSize="13"/>
+                             </StackPanel>
+                           </Border>
+                         </Grid>
+                       </Button>
+                       <Button x:Name="OptionsButton" Style="{StaticResource Bare}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"
+                               Width="36" Height="36" Click="Options" ToolTip="Container options" AutomationProperties.Name="{Binding MenuLabel}">
+                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE712;" FontSize="17"/>
+                       </Button>
+                     </Grid>
+                   </Border>
+                 </DataTemplate>
+               </ItemsControl.ItemTemplate>
+             </ItemsControl>
+             <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" Margin="25,34">
+               <TextBlock Style="{StaticResource Glyph}" x:Name="EmptyIcon" Foreground="{StaticResource Violet}" HorizontalAlignment="Center" FontSize="28"/>
+               <TextBlock x:Name="Empty" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="17" Margin="0,12,0,5"/>
+               <TextBlock x:Name="EmptyTip" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap"/>
+             </StackPanel>
+           </StackPanel>
+         </Border>
+       </StackPanel>
+     </ScrollViewer>
+   </Grid>
+   <Border x:Name="Shade" Grid.ColumnSpan="2" Background="#7704050B" Visibility="Collapsed"/>
+ </Grid>
+</Window>

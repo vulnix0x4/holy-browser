@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>{{name}} · Holy Browser</title>
+<style>
+:root{color-scheme:dark;--accent:{{accent}}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1016;color:#f6f5ff;font:16px/1.5 "Segoe UI Variable Text","Segoe UI",sans-serif}
+main{max-width:950px;width:91%;padding:5vh 0}
+header{background:linear-gradient(90deg,#131129 0%,#131129c9 30%,transparent 75%),url("orbit.png") center right/cover;
+border:1px solid #ffffff30;border-radius:22px;padding:38px;min-height:245px;display:flex;justify-content:center;flex-direction:column}
+.brand,footer{display:flex;align-items:center;gap:13px;font-size:14px}
+.brand{font-weight:600;color:#dfd8ff}
+i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#8157fa;transform:rotate(0)}
+i:before,i:after{content:"";position:absolute;border:2px solid white;border-radius:100%}
+i:before{width:14px;height:14px}
+i:after{width:24px;height:6px;transform:rotate(-24deg)}
+h1{font-size:clamp(32px,5vw,54px);font-weight:650;letter-spacing:-.035em;line-height:1.15;margin:18px 0 12px;max-width:61%;overflow-wrap:anywhere}
+h2{font-size:23px;letter-spacing:-.02em;margin:30px 0 16px}
+b{font-weight:600;color:#f6f5ff}
+p{margin:6px 0 0;color:#b6b8cc}
+header p{margin:0;max-width:56%;color:#e2def4;font-size:15px}
+ol{padding:0;margin:0;background:#191a23;border:1px solid #2c2d39;border-radius:16px;list-style:none;counter-reset:steps}
+li{padding:20px 26px;display:flex;gap:18px;counter-increment:steps}
+li+li{border-top:1px solid #2c2d39}
+li:before{content:counter(steps);display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+footer{margin:20px 2px 0;color:#a6a9bf;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--accent);text-underline-offset:4px}
+@media(max-width:720px){header{padding:24px;background-position:65% center;background-color:#16102a66;background-blend-mode:normal,darken}header p,h1{max-width:100%}li{padding:16px;gap:12px}}
+</style>
+<main>
+<header>
+<div class="brand"><i aria-hidden="true"></i> Holy Browser &nbsp; / &nbsp; {{lifetime}}</div>
+<h1>{{name}}</h1>
+<p>{{scope}}</p>
+</header>
+<h2>Connect with Proton VPN</h2>
+<ol>
+<li><div><b>Sign in once</b>
+<p>Open Proton VPN from the Firefox toolbar or Extensions menu. Choose <b>Keep me signed in</b> when you sign in.</p></div></li>
+<li><div><b>Choose a location</b>
+<p>Connect to a server and wait for <b>Connected</b> in Proton. Auto connect is enabled for future launches.</p></div></li>
+<li><div><b>{{next}}</b>
+<p>The VPN guard blocks direct searches and page loads. If a page is blocked, check your connection in Proton and retry.</p></div></li>
+</ol>
+<footer><span>Sign-in, encrypted DNS and browser maintenance have limited exceptions.</span><a href="https://protonvpn.com/support/browser-extensions">Proton VPN help ↗</a></footer>
+</main>
+</html>

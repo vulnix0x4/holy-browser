@@ -8,6 +8,7 @@ public partial class App : Application
 {
     private Mutex? singleInstance;
     private EventWaitHandle? activate;
+    private Mutex? running;
 
     public App() : this(true) { }
 
@@ -33,6 +34,8 @@ public partial class App : Application
             return;
         }
 
+        // The installer and uninstaller look for this name.
+        running = new(false, "HolyBrowserRunning");
         try
         {
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holy Browser");

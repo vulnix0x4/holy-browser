@@ -27,7 +27,9 @@ Open your work inbox in **Work** and your personal inbox in **Personal**. Both c
 
 You'll need **Windows x64**, a standard installation of [64-bit Firefox](https://www.firefox.com/) and a Proton account. Allow roughly 400 MB for the dedicated Firefox copy, plus space for your profile.
 
-Download `HolyBrowser.exe` from the latest release on [GitHub](https://github.com/vulnix0x4/holy-browser/releases/latest) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser/-/releases) and run it. The file is unsigned, so Windows SmartScreen may show a warning. Compare it with the release’s `SHA256SUMS.txt` before you continue. There is no installer. Keep the file in a folder you can edit, since [updates](#updates) replace it in place.
+Download **`HolyBrowser-Setup.exe`** from the latest release on [GitHub](https://github.com/vulnix0x4/holy-browser/releases/latest) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser/-/releases) and run it. It installs for your Windows account without administrator access and adds a Start menu shortcut.
+
+Prefer a portable copy? Download `HolyBrowser.exe` instead and keep it in a folder you can edit, since [updates](#updates) replace it in place. Both files are unsigned, so Windows SmartScreen may show a warning. Compare your download with the release’s `SHA256SUMS.txt` before you continue.
 
 To run from source instead, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone from [GitHub](https://github.com/vulnix0x4/holy-browser) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser). In PowerShell, run the following from the repository root.
 
@@ -50,7 +52,7 @@ The dashboard checks [GitHub releases](https://github.com/vulnix0x4/holy-browser
 
 Checks and downloads go straight to GitHub and bypass the Proton extension, so GitHub can see your PC's IP address. To stop them, turn off **Privacy → Automatic updates**.
 
-Version 1.0.0 has no updater. Download the next release by hand once. Copies run from source update through Git.
+Version 1.0.0 has no updater. Run the latest installer once to move to a version that does. Copies run from source update through Git.
 
 ## Containers
 
@@ -118,6 +120,13 @@ dotnet publish src/HolyBrowser.csproj -c Release -r win-x64 --self-contained tru
   -p:EnableCompressionInSingleFile=true -p:DebugType=None -o dist
 ```
 
+To package that executable as `dist\HolyBrowser-Setup.exe`, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run its compiler on the [installer script](installer/HolyBrowser.iss).
+
+```powershell
+winget install --id JRSoftware.InnoSetup --exact
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\HolyBrowser.iss
+```
+
 Launch `dist\HolyBrowser.exe`. Pass `--open-shared` to open the shared browser with the dashboard. After an update, close Holy Browser’s Firefox windows and reopen them from the dashboard to load the new configuration.
 
 | Check | Command |
@@ -130,9 +139,9 @@ Launch `dist\HolyBrowser.exe`. Pass `--open-shared` to open the shared browser w
 
 Installed copies update to the latest GitHub release, so its details must match:
 
-1. Raise `<Version>` in [HolyBrowser.csproj](src/HolyBrowser.csproj) and build the executable above.
+1. Raise `<Version>` in [HolyBrowser.csproj](src/HolyBrowser.csproj) and build the executable and installer above.
 2. Tag the commit `v` plus that version, such as `v1.1.0`.
-3. Attach the build as `HolyBrowser.exe`. The updater rejects a file whose version differs from the tag.
+3. Attach `HolyBrowser.exe`, `HolyBrowser-Setup.exe` and a `SHA256SUMS.txt` that covers both. The updater downloads `HolyBrowser.exe` and rejects it if its version differs from the tag.
 
 Drafts and prereleases are not offered as updates.
 
@@ -158,6 +167,8 @@ All paths below are relative to `%LOCALAPPDATA%\Holy Browser`.
 | `Containers` | Previous independent profiles |
 | `Shared\Firefox` and `Firefox` | Dedicated Firefox installations |
 | `Update` | A downloaded Holy Browser version waiting to be installed |
+
+Uninstall from **Windows Settings → Apps → Installed apps**. This keeps the folder above, including your logins. Delete it yourself to remove everything.
 
 A source Firefox installation with an existing enterprise policy file cannot be copied during setup. Use **Help → About Firefox** in each dedicated browser to keep it updated. The integration uses Firefox internals tested with Firefox 162.0.1 and can require changes after a Firefox update.
 

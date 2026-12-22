@@ -4,6 +4,35 @@
  <WindowChrome.WindowChrome>
    <WindowChrome CaptionHeight="55" ResizeBorderThickness="0" GlassFrameThickness="0"/>
  </WindowChrome.WindowChrome>
+ <Window.Resources>
+   <Style x:Key="Switch" TargetType="ToggleButton">
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template">
+       <Setter.Value>
+         <ControlTemplate TargetType="ToggleButton">
+           <StackPanel Orientation="Horizontal" Background="Transparent">
+             <TextBlock x:Name="State" Text="Off" Foreground="{StaticResource Muted}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+             <Border x:Name="Track" Width="42" Height="24" CornerRadius="12" Background="#525568" Padding="4">
+               <Ellipse x:Name="Thumb" Width="16" Fill="White" HorizontalAlignment="Left"/>
+             </Border>
+           </StackPanel>
+           <ControlTemplate.Triggers>
+             <Trigger Property="IsChecked" Value="True">
+               <Setter TargetName="State" Property="Text" Value="On"/>
+               <Setter TargetName="State" Property="Foreground" Value="{StaticResource Violet}"/>
+               <Setter TargetName="Track" Property="Background" Value="#845AF8"/>
+               <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+             </Trigger>
+             <Trigger Property="IsKeyboardFocused" Value="True">
+               <Setter TargetName="Track" Property="BorderBrush" Value="White"/>
+               <Setter TargetName="Track" Property="BorderThickness" Value="1"/>
+             </Trigger>
+           </ControlTemplate.Triggers>
+         </ControlTemplate>
+       </Setter.Value>
+     </Setter>
+   </Style>
+ </Window.Resources>
  <Border BorderBrush="#414151" BorderThickness="1" Background="{StaticResource Panel}" Padding="26,21,26,24">
   <StackPanel>
    <DockPanel Margin="0,0,0,18">
@@ -42,40 +71,8 @@
        </StackPanel>
      </Border>
      <DockPanel Margin="0,20,0,5">
-       <ToggleButton x:Name="Resist" Width="42" Height="24" DockPanel.Dock="Right" Cursor="Hand"
-                     AutomationProperties.Name="Resist fingerprinting for all containers and previous profiles">
-         <ToggleButton.Template>
-           <ControlTemplate TargetType="ToggleButton">
-             <Border x:Name="Track" CornerRadius="12" Background="#525568" Padding="4">
-               <Ellipse x:Name="Thumb" Width="16" Fill="White" HorizontalAlignment="Left"/>
-             </Border>
-             <ControlTemplate.Triggers>
-               <Trigger Property="IsChecked" Value="True">
-                 <Setter TargetName="Track" Property="Background" Value="#845AF8"/>
-                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-               </Trigger>
-               <Trigger Property="IsKeyboardFocused" Value="True">
-                 <Setter TargetName="Track" Property="BorderBrush" Value="White"/>
-                 <Setter TargetName="Track" Property="BorderThickness" Value="1"/>
-               </Trigger>
-             </ControlTemplate.Triggers>
-           </ControlTemplate>
-         </ToggleButton.Template>
-       </ToggleButton>
-       <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold">
-         <TextBlock.Style>
-           <Style TargetType="TextBlock">
-             <Setter Property="Text" Value="Off"/>
-             <Setter Property="Foreground" Value="{StaticResource Muted}"/>
-             <Style.Triggers>
-               <DataTrigger Binding="{Binding IsChecked, ElementName=Resist}" Value="True">
-                 <Setter Property="Text" Value="On"/>
-                 <Setter Property="Foreground" Value="{StaticResource Violet}"/>
-               </DataTrigger>
-             </Style.Triggers>
-           </Style>
-         </TextBlock.Style>
-       </TextBlock>
+       <ToggleButton x:Name="Resist" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                     AutomationProperties.Name="Resist fingerprinting for all containers and previous profiles"/>
        <TextBlock Text="Resist fingerprinting" FontSize="15" FontWeight="SemiBold"/>
      </DockPanel>
      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="20"
@@ -83,6 +80,13 @@
      <TextBlock Text="Other protections" FontSize="15" FontWeight="SemiBold" Margin="0,16,0,5"/>
      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="20"
                 Text="Firefox trims known tracking parameters and sends Global Privacy Control. History and open tabs stay out of address bar suggestions. Automatic password filling is off."/>
+     <StackPanel x:Name="UpdateSettings" Visibility="Collapsed">
+       <DockPanel Margin="0,16,0,5">
+         <ToggleButton x:Name="AutoUpdate" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Automatic updates"/>
+         <TextBlock Text="Automatic updates" FontSize="15" FontWeight="SemiBold"/>
+       </DockPanel>
+       <TextBlock x:Name="UpdateInfo" TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="20"/>
+     </StackPanel>
    </StackPanel>
    <StackPanel x:Name="Details"/>
    <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#FF9A96" Margin="0,12,0,0" Visibility="Collapsed"/>

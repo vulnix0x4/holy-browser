@@ -10,6 +10,7 @@ public partial class Dialog : Window
     private Func<Container, bool>? save;
     private Container? draft;
     private Firefox? browser;
+    private Updater? updater;
     internal bool RequestSetup { get; private set; }
 
     public Dialog(Window owner, string title, string body, string action)
@@ -36,7 +37,7 @@ public partial class Dialog : Window
 
     private void CloseDialog(object sender, RoutedEventArgs args) => DialogResult = false;
 
-    internal void ShowPrivacy(Firefox firefox, string guard, bool? ublock)
+    internal void ShowPrivacy(Firefox firefox, string guard, bool? ublock, Updater? updates = null)
     {
         browser = firefox;
         GuardInfo.Text = guard;
@@ -44,6 +45,14 @@ public partial class Dialog : Window
         if (ublock == true) BlockerStatus.Foreground = Artwork.Brush("#73DCB4");
         Resist.IsChecked = firefox.ResistFingerprinting;
         PrivacySettings.Visibility = Visibility.Visible;
+        if (updates != null)
+        {
+            updater = updates;
+            AutoUpdate.IsChecked = updates.Automatic;
+            UpdateInfo.Text = $"Version {updates.Current}. " + (updates.Automatic ? updates.Status + " " : "") +
+                "Checks and downloads use GitHub outside the Proton extension, so GitHub can see this PC’s IP address.";
+            UpdateSettings.Visibility = Visibility.Visible;
+        }
         ShowDialog();
     }
 
@@ -162,6 +171,11 @@ public partial class Dialog : Window
 
             if (browser != null && browser.ResistFingerprinting != (Resist.IsChecked == true))
                 browser.ResistFingerprinting = Resist.IsChecked == true;
+            if (updater != null && updater.Automatic != (AutoUpdate.IsChecked == true))
+            {
+                updater.Automatic = AutoUpdate.IsChecked == true;
+                if (updater.Automatic) _ = Task.Run(updater.Check);
+            }
             if (draft != null && save != null && !save(draft with { Name = NameField.Text.Trim() })) return;
             DialogResult = true;
         }

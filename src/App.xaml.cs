@@ -18,6 +18,11 @@ public partial class App : Application
 
     private void StartDashboard(object sender, StartupEventArgs e)
     {
+        if (e.Args is ["--apply-update", var installed, ..])
+        {
+            ApplyUpdate(installed, e.Args.Contains("--relaunch"));
+            return;
+        }
         var key = @"Local\HolyBrowser-" + System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
         activate = new(false, EventResetMode.AutoReset, key + "-show");
         singleInstance = new(true, key, out var first);
@@ -31,7 +36,11 @@ public partial class App : Application
         try
         {
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Holy Browser");
-            var window = new MainWindow(new Library(folder));
+            var library = new Library(folder);
+            // Source builds run from a loose DLL and update through Git.
+            var updater = File.Exists(Path.Combine(AppContext.BaseDirectory, "HolyBrowser.dll")) ? null :
+                new Updater(folder, Environment.ProcessPath!);
+            var window = new MainWindow(library, updater);
             MainWindow = window;
             if (e.Args.Contains("--open-shared"))
                 window.Loaded += async (_, _) => await window.OpenShared();
@@ -45,11 +54,40 @@ public partial class App : Application
                 window.Activate();
             };
             timer.Start();
+            if (updater == null) return;
+            _ = Task.Run(updater.Run);
+            Exit += (_, _) =>
+            {
+                try { updater.Install(); }
+                catch (Exception error)
+                {
+                    if (updater.Relaunch) ShowError("The update could not start. " + error.Message);
+                }
+            };
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Holy Browser", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowError(error.Message);
             Shutdown(1);
         }
     }
+
+    // Runs from the downloaded copy after the dashboard closes.
+    private void ApplyUpdate(string installed, bool relaunch)
+    {
+        try
+        {
+            var replaced = Updater.Replace(Environment.ProcessPath!, installed, TimeSpan.FromSeconds(30));
+            if (relaunch) System.Diagnostics.Process.Start(installed).Dispose();
+            Shutdown(replaced ? 0 : 1);
+        }
+        catch (Exception error)
+        {
+            ShowError(error.Message);
+            Shutdown(1);
+        }
+    }
+
+    private static void ShowError(string message) =>
+        MessageBox.Show(message, "Holy Browser", MessageBoxButton.OK, MessageBoxImage.Error);
 }

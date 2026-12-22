@@ -22,6 +22,7 @@ try
             ublock.GetProperty("install_url").GetString() == "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
             "uBlock Origin comes from Mozilla and can be disabled");
     }
+    await UpdaterTest.Run(root);
     DashboardTest.Run(store, args.FirstOrDefault(x => x.EndsWith(".png")));
     var a = store.Items[0];
     var b = store.Items[1];

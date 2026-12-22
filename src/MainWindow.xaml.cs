@@ -10,6 +10,7 @@ public partial class MainWindow : Window
     private readonly Library previousProfiles;
     private readonly Library shared;
     private readonly SharedTabs tabs;
+    private readonly Updater? updater;
     private bool legacy;
     private Library store => legacy ? previousProfiles : shared;
     private Guid? Pending => tabs.Pending ?? sessions.Preparing;
@@ -38,8 +39,9 @@ public partial class MainWindow : Window
         public string MenuLabel => $"Options for {Item.Name}";
     }
 
-    public MainWindow(Library library)
+    internal MainWindow(Library library, Updater? updater = null)
     {
+        this.updater = updater;
         previousProfiles = library;
         shared = new Library(library.Root, shared: true);
         tabs = new SharedTabs(shared);
@@ -87,11 +89,12 @@ public partial class MainWindow : Window
         var compact = width < 980;
         Rail.Width = new GridLength(compact ? 74 : 218);
         foreach (var label in new[] { Brand, NavTitle, AllLabel, OpenNowLabel, PinnedLabel, TempsLabel,
-                                      AllCount, OpenNowCount, PinnedCount, TempsCount, ModeLabel, KeysLabel, Runtime })
+                                      AllCount, OpenNowCount, PinnedCount, TempsCount, UpdateLabel, ModeLabel, KeysLabel, Runtime })
             label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         SortTime.Visibility = width < 880 ? Visibility.Collapsed : Visibility.Visible;
         var shortWindow = ActualHeight is > 0 and < 610;
         RowHeight = shortWindow ? 56 : 76;
+        Logo.Margin = new Thickness(9, 22, 0, shortWindow ? 20 : 38);
         Page.Margin = new Thickness(30, 2, 30, shortWindow ? 5 : 30);
         VpnTitle.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         VpnSetup.Margin = new Thickness(0, shortWindow ? 7 : 17, 0, 0);
@@ -147,7 +150,9 @@ public partial class MainWindow : Window
             var cleanup = x.Temporary && x.LastOpened != null && !busy;
             return new Card(x, busy, starting, LastUsed(x), Pending == null && !starting && !cleanup);
         }).ToList();
-        PrivacyButton.IsEnabled = Mode.IsEnabled = VpnSetup.IsEnabled = TempButton.IsEnabled = CreateButton.IsEnabled = Pending == null;
+        UpdateButton.Visibility = updater?.Ready != null ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButton.ToolTip = $"Restart to update to version {updater?.Ready}";
+        PrivacyButton.IsEnabled = UpdateButton.IsEnabled = Mode.IsEnabled = VpnSetup.IsEnabled = TempButton.IsEnabled = CreateButton.IsEnabled = Pending == null;
         var installed = tabs.Installed;
         var restart = !legacy && tabs.NeedsRestart;
         Hero.Visibility = !legacy && (!installed || restart) ? Visibility.Visible : Visibility.Collapsed;
@@ -262,6 +267,17 @@ public partial class MainWindow : Window
     private void Maximize(object sender, RoutedEventArgs args) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Exit(object sender, RoutedEventArgs args) => Close();
 
+    private void Update(object sender, RoutedEventArgs args)
+    {
+        if (sessions.NeedsCleanup)
+        {
+            Message("Close your temporary profile windows before restarting to update.");
+            return;
+        }
+        updater!.Relaunch = true;
+        Close();
+    }
+
     private void Toggle(object sender, RoutedEventArgs args)
     {
         legacy = !legacy;
@@ -278,7 +294,8 @@ public partial class MainWindow : Window
             "Previous profiles have separate Proton sign-ins. The fingerprinting switch applies across Holy Browser." :
             "Containers separate site data. Websites may still link you through a shared IP address, device details or account.",
             "Done");
-        dialog.ShowPrivacy(store.Browser, GuardStatus.Text, legacy ? null : shared.HasUBlock(Guid.Empty));
+        dialog.ShowPrivacy(store.Browser, GuardStatus.Text, legacy ? null : shared.HasUBlock(Guid.Empty), updater);
+        Refresh();
         if (dialog.RequestSetup) Help(sender, args);
     }
 

@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#updates">Updates</a> &nbsp;·&nbsp;
   <a href="#containers">Containers</a> &nbsp;·&nbsp;
   <a href="#privacy">Privacy</a> &nbsp;·&nbsp;
   <a href="#build-and-test">Build and test</a>
@@ -26,7 +27,7 @@ Open your work inbox in **Work** and your personal inbox in **Personal**. Both c
 
 You'll need **Windows x64**, a standard installation of [64-bit Firefox](https://www.firefox.com/) and a Proton account. Allow roughly 400 MB for the dedicated Firefox copy, plus space for your profile.
 
-Download `HolyBrowser.exe` from the latest release on [GitHub](https://github.com/vulnix0x4/holy-browser/releases/latest) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser/-/releases) and run it. The file is unsigned, so Windows SmartScreen may show a warning. Compare it with the release’s `SHA256SUMS.txt` before you continue.
+Download `HolyBrowser.exe` from the latest release on [GitHub](https://github.com/vulnix0x4/holy-browser/releases/latest) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser/-/releases) and run it. The file is unsigned, so Windows SmartScreen may show a warning. Compare it with the release’s `SHA256SUMS.txt` before you continue. There is no installer. Keep the file in a folder you can edit, since [updates](#updates) replace it in place.
 
 To run from source instead, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone from [GitHub](https://github.com/vulnix0x4/holy-browser) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser). In PowerShell, run the following from the repository root.
 
@@ -42,6 +43,14 @@ Once Firefox reports that Proton is enabled, the [dashboard](assets/dashboard.pn
 
 > **Before you run it**<br>
 > Holy Browser uses privileged local Firefox configuration in its dedicated copies. Review the [integration details](#firefox-integration) before running a build from an unfamiliar source.
+
+## Updates
+
+The dashboard checks [GitHub releases](https://github.com/vulnix0x4/holy-browser/releases) when it opens and every 6 hours. It downloads a new version in the background and verifies its SHA-256 checksum. Select **Restart to update** to switch right away, or close the dashboard to install it for next time. Containers, logins and settings stay in place.
+
+Checks and downloads go straight to GitHub and bypass the Proton extension, so GitHub can see your PC's IP address. To stop them, turn off **Privacy → Automatic updates**.
+
+Version 1.0.0 has no updater. Download the next release by hand once. Copies run from source update through Git.
 
 ## Containers
 
@@ -117,6 +126,18 @@ Launch `dist\HolyBrowser.exe`. Pass `--open-shared` to open the shared browser w
 | Route rules with Node.js | `node tests/guard.test.mjs` |
 | Full Firefox integration | `dotnet run --project tests -c Release -- --firefox` |
 
+### Publish a release
+
+Installed copies update to the latest GitHub release, so its details must match:
+
+1. Raise `<Version>` in [HolyBrowser.csproj](src/HolyBrowser.csproj) and build the executable above.
+2. Tag the commit `v` plus that version, such as `v1.1.0`.
+3. Attach the build as `HolyBrowser.exe`. The updater rejects a file whose version differs from the tag.
+
+Drafts and prereleases are not offered as updates.
+
+### Test coverage
+
 The integration suite opens a disposable Firefox copy and needs internet access to install the extensions. It exercises container switching, cleanup, privacy preferences and blocked navigation. Local listeners test proxy routing and fallback, including WebSockets, without signing in to Proton.
 
 ## Firefox integration
@@ -126,7 +147,7 @@ Holy Browser is a C# and WPF application. The [launcher](src/Firefox.cs) prepare
 The dedicated copies set `general.config.sandbox_enabled` to `false` for Firefox AutoConfig. The local scripts run with Firefox application privileges. Treat those scripts and the dedicated copies as trusted program files. Holy Browser opens no remote debugging port and leaves your standard Firefox installation alone.
 
 <details>
-<summary><strong>Data locations and updates</strong></summary>
+<summary><strong>Data locations and Firefox updates</strong></summary>
 
 All paths below are relative to `%LOCALAPPDATA%\Holy Browser`.
 
@@ -136,6 +157,7 @@ All paths below are relative to `%LOCALAPPDATA%\Holy Browser`.
 | `Shared\Containers` | Container names, icons, colors and pins |
 | `Containers` | Previous independent profiles |
 | `Shared\Firefox` and `Firefox` | Dedicated Firefox installations |
+| `Update` | A downloaded Holy Browser version waiting to be installed |
 
 A source Firefox installation with an existing enterprise policy file cannot be copied during setup. Use **Help → About Firefox** in each dedicated browser to keep it updated. The integration uses Firefox internals tested with Firefox 162.0.1 and can require changes after a Firefox update.
 

@@ -47,11 +47,18 @@
    <Grid.ColumnDefinitions><ColumnDefinition x:Name="Rail" Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <Border Background="#171820" BorderBrush="#282934" BorderThickness="0,0,1,0" Padding="14,0">
      <DockPanel>
-       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,22,0,38">
+       <StackPanel x:Name="Logo" DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,22,0,38">
          <Image Source="/HolyBrowser;component/holy.ico" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
          <TextBlock x:Name="Brand" Text="Holy Browser" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,0"/>
        </StackPanel>
        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,14">
+         <Button x:Name="UpdateButton" Style="{StaticResource Nav}" Click="Update" Visibility="Collapsed" Foreground="{StaticResource Violet}"
+                 AutomationProperties.Name="Restart to update">
+           <StackPanel Orientation="Horizontal">
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" FontSize="17"/>
+             <TextBlock x:Name="UpdateLabel" Text="Restart to update" Margin="12,0,0,0"/>
+           </StackPanel>
+         </Button>
          <Button x:Name="Mode" Style="{StaticResource Nav}" Click="Toggle" ToolTip="Previous profiles">
            <StackPanel Orientation="Horizontal">
              <TextBlock Style="{StaticResource Glyph}" Text="&#xE8D4;" FontSize="17"/>

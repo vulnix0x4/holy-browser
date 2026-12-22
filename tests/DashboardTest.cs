@@ -18,7 +18,12 @@ internal static class DashboardTest
 
                 var app = new App(startDashboard: false) { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 app.InitializeComponent();
-                var dashboard = new MainWindow(library) { ShowInTaskbar = false, ShowActivated = false };
+                var folder = Directory.CreateDirectory(Path.Combine(library.Root, "dashboard-update")).FullName;
+                var installed = Path.Combine(folder, "Installed.exe");
+                File.WriteAllText(installed, "");
+                var updater = new Updater(folder, installed, new Version(0, 9, 0),
+                    new UpdaterTest.Releases(UpdaterTest.Tag, File.ReadAllBytes(UpdaterTest.App)));
+                var dashboard = new MainWindow(library, updater) { ShowInTaskbar = false, ShowActivated = false };
                 void Settle() => dashboard.Dispatcher.Invoke(() => {}, DispatcherPriority.ApplicationIdle);
                 void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 dashboard.Show();
@@ -60,15 +65,21 @@ internal static class DashboardTest
                 Settle();
                 if (dashboard.Hero.IsVisible || !dashboard.PrivacyButton.IsVisible) throw new Exception("Post-setup layout");
                 if (output != null) Render(dashboard, output);
+                var current = new Updater(folder, installed, handler: new UpdaterTest.Releases("v0.1.0", []));
+                current.Check().Wait();
                 var privacy = new Dialog(dashboard, "Privacy",
                     "Containers separate site data. Websites may still link you through a shared IP address, device details or account.", "Done");
                 privacy.ContentRendered += (_, _) =>
                 {
                     if (output != null) Render(privacy, output + ".privacy.png");
+                    if (!privacy.UpdateSettings.IsVisible || privacy.AutoUpdate.IsChecked != true) throw new Exception("Update settings");
                     privacy.Resist.IsChecked = false;
+                    privacy.AutoUpdate.IsChecked = false;
                     Click(privacy.Confirm);
                 };
-                privacy.ShowPrivacy(shared.Browser, dashboard.GuardStatus.Text, shared.HasUBlock(Guid.Empty));
+                privacy.ShowPrivacy(shared.Browser, dashboard.GuardStatus.Text, shared.HasUBlock(Guid.Empty), current);
+                if (current.Automatic) throw new Exception("Automatic updates toggle");
+                current.Automatic = true;
                 if (shared.Browser.ResistFingerprinting || library.Browser.ResistFingerprinting ||
                     privacy.BlockerStatus.Text != "Enabled")
                     throw new Exception("Privacy toggle or extension status");
@@ -131,6 +142,14 @@ internal static class DashboardTest
                 dashboard.Height = 510;
                 Settle();
                 if (dashboard.SortTime.Visibility != Visibility.Collapsed) throw new Exception("Narrow layout");
+                if (dashboard.UpdateButton.IsVisible) throw new Exception("Update offered before a check");
+                updater.Check().Wait();
+                Click(dashboard.All);
+                Settle();
+                if (!dashboard.UpdateButton.IsVisible) throw new Exception("Update button");
+                if (dashboard.Temps.TranslatePoint(new Point(0, dashboard.Temps.ActualHeight), dashboard).Y >
+                    dashboard.UpdateButton.TranslatePoint(new Point(), dashboard).Y)
+                    throw new Exception("Update button covers the views in a short window");
                 if (output != null) Render(dashboard, output + ".small.png");
                 if (dashboard.Hero.IsVisible) throw new Exception("Setup banner returned on resize");
                 File.Delete(metadata);
@@ -142,7 +161,8 @@ internal static class DashboardTest
                 Settle();
                 if (dashboard.SortTime.Visibility != Visibility.Visible || !dashboard.Brand.IsVisible) throw new Exception("Expanded layout");
                 if (output != null) Render(dashboard, output + ".medium.png");
-                dashboard.Close();
+                Click(dashboard.UpdateButton);
+                if (dashboard.IsVisible || !updater.Relaunch) throw new Exception("Restart to update");
                 app.Shutdown();
             }
             catch (Exception e) { failure = e; }

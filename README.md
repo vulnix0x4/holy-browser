@@ -24,9 +24,11 @@ Open your work inbox in **Work** and your personal inbox in **Personal**. Both c
 
 ## Quick start
 
-You'll need **Windows x64**, a standard installation of [64-bit Firefox](https://www.firefox.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and a Proton account. Allow roughly 400 MB for the dedicated Firefox copy, plus space for your profile.
+You'll need **Windows x64**, a standard installation of [64-bit Firefox](https://www.firefox.com/) and a Proton account. Allow roughly 400 MB for the dedicated Firefox copy, plus space for your profile.
 
-Clone from [GitHub](https://github.com/vulnix0x4/holy-browser) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser). In PowerShell, run the following from the repository root.
+Download `HolyBrowser.exe` from the latest release on [GitHub](https://github.com/vulnix0x4/holy-browser/releases/latest) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser/-/releases) and run it. The file is unsigned, so Windows SmartScreen may show a warning. Compare it with the release’s `SHA256SUMS.txt` before you continue.
+
+To run from source instead, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone from [GitHub](https://github.com/vulnix0x4/holy-browser) or [GitLab](https://gitlab.com/vulnix0x4/holy-browser). In PowerShell, run the following from the repository root.
 
 ```powershell
 dotnet run --project src -c Release

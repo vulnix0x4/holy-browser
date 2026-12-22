@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private List<Card> previous = [];
     private bool closing;
-    private bool byTime, descending;
+    private bool byTime = true, descending = true;
     private readonly Button[] views;
     public static readonly DependencyProperty RowHeightProperty =
         DependencyProperty.Register(nameof(RowHeight), typeof(double), typeof(MainWindow), new PropertyMetadata(76d));

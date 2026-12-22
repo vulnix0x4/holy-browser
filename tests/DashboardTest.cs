@@ -28,6 +28,29 @@ internal static class DashboardTest
                 if (!dashboard.Hero.IsVisible) throw new Exception("Missing first-run instructions");
                 if (output != null) Render(dashboard, output + ".first.png");
                 if (dashboard.GuardStatus.Text != "VPN guard on startup") throw new Exception("Inactive guard status");
+                string Order()
+                {
+                    Settle();
+                    return string.Join(" ", Enumerable.Range(0, cards.Items.Count).Select(i =>
+                        System.Windows.Automation.AutomationProperties.GetName(
+                            Find<Button>(cards.ItemContainerGenerator.ContainerFromIndex(i), "OptionsButton")!).Split(' ')[^1]));
+                }
+                // Previous profiles share the sort order and use the library passed in here.
+                Click(dashboard.Mode);
+                if (Order() != "Personal Research Work") throw new Exception("Unopened items should sort by name: " + Order());
+                var original = library.Items.ToArray();
+                library.Save(original.Single(i => i.Name == "Work") with { LastOpened = DateTime.UtcNow });
+                library.Save(original.Single(i => i.Name == "Research") with { LastOpened = DateTime.UtcNow.AddDays(-2) });
+                Click(dashboard.All);
+                if (Order() != "Work Research Personal") throw new Exception("Recently opened order: " + Order());
+                Click(dashboard.SortTime);
+                if (Order() != "Personal Research Work") throw new Exception("Least recent order: " + Order());
+                library.Save(library.Items.Single(i => i.Name == "Personal") with { LastOpened = DateTime.UtcNow, Pinned = true });
+                library.Save(library.Items.Single(i => i.Name == "Work") with { LastOpened = DateTime.UtcNow.AddDays(1) });
+                Click(dashboard.SortTime);
+                if (Order() != "Personal Work Research") throw new Exception("Pins should stay above recent items: " + Order());
+                foreach (var item in original) library.Save(item);
+                Click(dashboard.Mode);
                 var shared = new Library(library.Root, shared: true);
                 var metadata = Path.Combine(Directory.CreateDirectory(shared.Profile(Guid.Empty)).FullName, "extensions.json");
                 File.WriteAllText(metadata, """
@@ -56,6 +79,8 @@ internal static class DashboardTest
                 Click(dashboard.Temps);
                 if (cards.Items.Count != 0) throw new Exception("Temporary filter");
                 Click(dashboard.All);
+                Click(dashboard.SortName);
+                if (Order() != "Personal Research Work") throw new Exception("Name sort");
                 Click(dashboard.SortName);
                 Settle();
                 Button OptionsForFirst() => Find<Button>(cards.ItemContainerGenerator.ContainerFromIndex(0), "OptionsButton")!;

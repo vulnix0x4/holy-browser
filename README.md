@@ -48,7 +48,7 @@ Once Firefox reports that Proton is enabled, the [dashboard](assets/dashboard.pn
 | Action | What happens |
 | --- | --- |
 | **New container** | Choose a name, color and icon. Site logins persist between launches. |
-| **Open** or **Switch** | Start a named tab or jump to the one already open. |
+| **Open** or **Switch** | Start a named tab or jump to the one already open. The most recently opened containers are listed first, below your pins. Select **Name** to sort alphabetically. |
 | **•••** | Pin a favorite, edit its details or delete a closed container. Rename it here so Firefox stays in sync. |
 | **Temporary** | Start fresh. Firefox requests site-data cleanup after the last tab in that container closes. |
 | **Previous profiles** | Open an older, independent Firefox profile with its own extensions and Proton login. Choose **Shared containers** to return. |

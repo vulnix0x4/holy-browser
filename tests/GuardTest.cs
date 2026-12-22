@@ -48,13 +48,19 @@ internal static class GuardTest
     }
 
     // A real WebExtension uses Firefox's async proxy.onRequest path. No account or external proxy.
-    public static async Task ExtensionRoute(Library shared)
+    // WebSockets take a different path: Firefox hands the guard a copy of the route without the add-on ID.
+    public static async Task ExtensionRoute(Library shared, bool socket = false)
     {
         using var proxy = new TcpListener(IPAddress.Loopback, 0);
         proxy.Start();
         using var target = new TcpListener(IPAddress.Loopback, 0);
         target.Start();
-        var url = $"https://fixture.invalid:{((IPEndPoint)target.LocalEndpoint).Port}/search?q=fixture";
+        var url = $"{(socket ? "wss" : "https")}://fixture.invalid:{((IPEndPoint)target.LocalEndpoint).Port}/search?q=fixture";
+        // Keep reconnecting like a chat app, so attempts continue after the proxy stops.
+        var open = socket ? $"win.setInterval(() => new win.WebSocket(\"{url}\"), 400);" : $$"""
+            const tab = win.gBrowser.addTrustedTab("{{url}}", {userContextId: 1});
+                win.gBrowser.selectedTab = tab;
+            """;
         var start = shared.PrepareShared();
         var profile = Path.GetDirectoryName(start)!;
         var info = shared.Browser.Command(start);
@@ -83,14 +89,14 @@ internal static class GuardTest
               folder.append("fixture");
               await AddonManager.installTemporaryAddon(folder);
               win.setTimeout(() => {
-                const tab = win.gBrowser.addTrustedTab("{{{url}}}", {userContextId: 1});
-                win.gBrowser.selectedTab = tab;
+                {{{open}}}
               }, 1100);
             }, "browser-delayed-startup-finished");
             """);
         using var process = Process.Start(info)!;
         for (int i = 0; i < 50 && !proxy.Pending() && !target.Pending(); i++) await Task.Delay(200);
-        if (!proxy.Pending() || target.Pending()) throw new Exception("Expected HTTPS via the extension in a container");
+        if (!proxy.Pending() || target.Pending())
+            throw new Exception($"Expected {(socket ? "a WebSocket" : "HTTPS in a container")} via the extension");
         using var connection = await proxy.AcceptTcpClientAsync();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var bytes = new byte[1];
@@ -100,7 +106,7 @@ internal static class GuardTest
         proxy.Stop();
         await Task.Delay(1500);
         if (target.Pending()) throw new Exception("Firefox retried the extension request directly");
-        Console.WriteLine("PASS  Firefox accepted the extension route and blocked its direct fallback");
+        Console.WriteLine($"PASS  Firefox accepted the extension route{(socket ? " for WebSockets" : "")} and blocked its direct fallback");
     }
 
     // Exercise a real top-level navigation without sending any test request to the internet.

@@ -84,14 +84,14 @@ Temporary sessions can still leave history, bookmarks, saved passwords, download
 
 ### How the VPN guard works
 
-For each new HTTP or HTTPS request, the guard checks the route Firefox selected. Ordinary browsing and searches require an HTTPS proxy supplied by the Proton extension. When the extension is starting, disconnected, missing or disabled, the guard blocks direct browsing.
+For each new HTTP, HTTPS or WebSocket request, the guard checks the route Firefox selected. Ordinary browsing and searches require an HTTPS proxy supplied by the Proton extension. When the extension is starting, disconnected, missing or disabled, the guard blocks direct browsing.
 
 **Seeing “Blocked Page”?** Open the Proton extension, wait for **Connected** and select **Retry**. The dashboard’s guard indicator tells you the checks loaded. Only Proton reports its connection status.
 
 <details>
 <summary><strong>Exceptions and limits</strong></summary>
 
-The [guard rules](src/VpnGuard.cfg) allow limited HTTPS traffic for Proton sign-in and setup, Firefox DNS over HTTPS, and Mozilla add-on and browser maintenance. Split tunneling, WebRTC, HTTP/3, speculative connections and remote search suggestions are disabled. Some video calls and local sites may be unavailable.
+The [guard rules](src/VpnGuard.cfg) allow limited HTTPS traffic for Proton sign-in and setup, Firefox DNS over HTTPS, and Mozilla add-on and browser maintenance. Split tunneling, WebRTC, HTTP/3, speculative connections and remote search suggestions are disabled. Voice and video calls that rely on WebRTC, including Discord’s, are unavailable. Some local sites may be too.
 
 The guard applies to new browser requests. It cannot close existing connections, block offline cache reads, cover every non-web protocol or control other programs. Holy Browser makes no changes to Windows VPN or firewall settings.
 
@@ -115,7 +115,7 @@ Launch `dist\HolyBrowser.exe`. Pass `--open-shared` to open the shared browser w
 | Route rules with Node.js | `node tests/guard.test.mjs` |
 | Full Firefox integration | `dotnet run --project tests -c Release -- --firefox` |
 
-The integration suite opens a disposable Firefox copy and needs internet access to install the extensions. It exercises container switching, cleanup, privacy preferences and blocked navigation. Local listeners test proxy routing and fallback without signing in to Proton.
+The integration suite opens a disposable Firefox copy and needs internet access to install the extensions. It exercises container switching, cleanup, privacy preferences and blocked navigation. Local listeners test proxy routing and fallback, including WebSockets, without signing in to Proton.
 
 ## Firefox integration
 

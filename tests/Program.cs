@@ -142,6 +142,9 @@ try
             CloseTest();
             shared.Browser.EnsureRuntime();
             await GuardTest.ExtensionRoute(shared);
+            CloseTest();
+            shared.Browser.EnsureRuntime();
+            await GuardTest.ExtensionRoute(shared, socket: true);
         }
         finally { CloseTest(); }
     }

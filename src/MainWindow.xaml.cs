@@ -41,7 +41,7 @@ public partial class MainWindow : Window
     public MainWindow(Library library)
     {
         previousProfiles = library;
-        shared = new Library(Path.Combine(library.Root, "Shared"));
+        shared = new Library(library.Root, shared: true);
         tabs = new SharedTabs(shared);
         sessions = new(previousProfiles);
         InitializeComponent();
@@ -275,7 +275,7 @@ public partial class MainWindow : Window
     private void Privacy(object sender, RoutedEventArgs args)
     {
         var dialog = new Dialog(this, "Privacy", legacy ?
-            "These settings apply to previous profiles. Each profile has a separate Proton sign-in." :
+            "Previous profiles have separate Proton sign-ins. The fingerprinting switch applies across Holy Browser." :
             "Containers separate site data. Websites may still link you through a shared IP address, device details or account.",
             "Done");
         dialog.ShowPrivacy(store.Browser, GuardStatus.Text, legacy ? null : shared.HasUBlock(Guid.Empty));

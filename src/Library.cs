@@ -24,12 +24,15 @@ public sealed class Library
     public Firefox Browser { get; }
     public string Root { get; }
 
-    public Library(string folder)
+    public Library(string folder, bool shared = false)
     {
-        var root = Path.GetFullPath(folder);
+        var appRoot = Path.GetFullPath(folder);
+        var sharedRoot = Path.Combine(appRoot, "Shared");
+        var root = shared ? sharedRoot : appRoot;
         Root = root;
         containers = Path.Combine(root, "Containers");
-        Browser = new Firefox(Path.Combine(root, "Firefox"));
+        // Keep the existing shared-container choice as the global preference.
+        Browser = new Firefox(Path.Combine(root, "Firefox"), sharedRoot);
         Directory.CreateDirectory(containers);
         CheckDirectory(containers);
         foreach (var directory in Directory.EnumerateDirectories(containers))

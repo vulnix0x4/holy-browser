@@ -73,7 +73,7 @@ try
     Assert(!resumed.NeedsCleanup && !Directory.Exists(store.Profile(orphan.Id)) && Directory.Exists(p), "Cleanup recovery after dashboard restart");
     if (args.Contains("--firefox"))
     {
-        var shared = new Library(Path.Combine(root, "Shared"));
+        var shared = new Library(root, shared: true);
         var tabs = new SharedTabs(shared);
         var profile = shared.Profile(Guid.Empty);
         var one = shared.Items[0];

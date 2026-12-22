@@ -43,7 +43,7 @@
      </Border>
      <DockPanel Margin="0,20,0,5">
        <ToggleButton x:Name="Resist" Width="42" Height="24" DockPanel.Dock="Right" Cursor="Hand"
-                     AutomationProperties.Name="Resist fingerprinting">
+                     AutomationProperties.Name="Resist fingerprinting for all containers and previous profiles">
          <ToggleButton.Template>
            <ControlTemplate TargetType="ToggleButton">
              <Border x:Name="Track" CornerRadius="12" Background="#525568" Padding="4">
@@ -62,10 +62,24 @@
            </ControlTemplate>
          </ToggleButton.Template>
        </ToggleButton>
+       <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold">
+         <TextBlock.Style>
+           <Style TargetType="TextBlock">
+             <Setter Property="Text" Value="Off"/>
+             <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+             <Style.Triggers>
+               <DataTrigger Binding="{Binding IsChecked, ElementName=Resist}" Value="True">
+                 <Setter Property="Text" Value="On"/>
+                 <Setter Property="Foreground" Value="{StaticResource Violet}"/>
+               </DataTrigger>
+             </Style.Triggers>
+           </Style>
+         </TextBlock.Style>
+       </TextBlock>
        <TextBlock Text="Resist fingerprinting" FontSize="15" FontWeight="SemiBold"/>
      </DockPanel>
      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="20"
-                Text="Limits the device details sites can read. If time zones or graphics look wrong, turn this off to use Firefox’s standard fingerprint protection. Changes apply on the next Firefox launch."/>
+                Text="Applies to all containers and previous profiles. Turn off for standard Firefox protection. To apply a change, close all Holy Browser Firefox windows and reopen from the dashboard."/>
      <TextBlock Text="Other protections" FontSize="15" FontWeight="SemiBold" Margin="0,16,0,5"/>
      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="20"
                 Text="Firefox trims known tracking parameters and sends Global Privacy Control. History and open tabs stay out of address bar suggestions. Automatic password filling is off."/>

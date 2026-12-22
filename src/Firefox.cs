@@ -3,18 +3,23 @@ using System.Text.Json;
 
 namespace HolyBrowser;
 
-public sealed class Firefox(string runtime)
+public sealed class Firefox(string runtime, string settingsFolder)
 {
     public const string ProtonId = "vpn@proton.ch";
     public const string UBlockId = "uBlock0@raymondhill.net";
-    private readonly string standardProtection = Path.Combine(Path.GetDirectoryName(runtime)!, "standard-fingerprinting");
+    private readonly string standardProtection = Path.Combine(settingsFolder, "standard-fingerprinting");
     public bool ResistFingerprinting
     {
         get => !File.Exists(standardProtection);
         set
         {
-            if (value) File.Delete(standardProtection);
-            else File.WriteAllText(standardProtection, "");
+            if (value)
+            {
+                if (File.Exists(standardProtection)) File.Delete(standardProtection);
+                return;
+            }
+            Directory.CreateDirectory(settingsFolder);
+            File.WriteAllText(standardProtection, "");
         }
     }
     public string Executable => Path.Combine(runtime, "firefox.exe");

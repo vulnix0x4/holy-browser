@@ -28,7 +28,7 @@ internal static class DashboardTest
                 if (!dashboard.Hero.IsVisible) throw new Exception("Missing first-run instructions");
                 if (output != null) Render(dashboard, output + ".first.png");
                 if (dashboard.GuardStatus.Text != "VPN guard on startup") throw new Exception("Inactive guard status");
-                var shared = new Library(Path.Combine(library.Root, "Shared"));
+                var shared = new Library(library.Root, shared: true);
                 var metadata = Path.Combine(Directory.CreateDirectory(shared.Profile(Guid.Empty)).FullName, "extensions.json");
                 File.WriteAllText(metadata, """
                     {"addons":[{"id":"vpn@proton.ch","active":true},{"id":"uBlock0@raymondhill.net","active":true}]}
@@ -46,9 +46,11 @@ internal static class DashboardTest
                     Click(privacy.Confirm);
                 };
                 privacy.ShowPrivacy(shared.Browser, dashboard.GuardStatus.Text, shared.HasUBlock(Guid.Empty));
-                if (shared.Browser.ResistFingerprinting || privacy.BlockerStatus.Text != "Enabled")
+                if (shared.Browser.ResistFingerprinting || library.Browser.ResistFingerprinting ||
+                    privacy.BlockerStatus.Text != "Enabled")
                     throw new Exception("Privacy toggle or extension status");
-                shared.Browser.ResistFingerprinting = true;
+                library.Browser.ResistFingerprinting = true;
+                if (!shared.Browser.ResistFingerprinting) throw new Exception("Global preference failed to update");
                 Click(dashboard.OpenNow);
                 if (cards.Items.Count != 0 || !dashboard.EmptyPanel.IsVisible) throw new Exception("Open filter");
                 Click(dashboard.Temps);
@@ -68,7 +70,7 @@ internal static class DashboardTest
                 Click(dashboard.SortName);
                 Click(dashboard.Pinned);
                 Settle();
-                if (cards.Items.Count != 1 || !new Library(Path.Combine(library.Root, "Shared")).Items.Single(i => i.Name == "Work").Pinned)
+                if (cards.Items.Count != 1 || !new Library(library.Root, shared: true).Items.Single(i => i.Name == "Work").Pinned)
                     throw new Exception("Pin persistence or filter");
                 Click(dashboard.Mode);
                 if (cards.Items.Count != 3 || dashboard.Heading.Text != "All profiles") throw new Exception("Profile mode");
